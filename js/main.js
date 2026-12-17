@@ -657,6 +657,17 @@ async function share() {
 }
 
 $('shareBtn').addEventListener('click', share);
+// claude.ai の中で開いたときは、画像の保存をアプリに頼む（GitHub Pages ではふつうのリンクで保存）
+let downloads = null;
+try { window.claude?.use?.('downloads')?.then((d) => { downloads = d; }).catch(() => {}); } catch {}
+$('saveLink').addEventListener('click', async (e) => {
+  if (!downloads || !cardCanvas) return;
+  e.preventDefault();
+  try {
+    const blob = await new Promise((r) => cardCanvas.toBlob(r, 'image/png'));
+    await downloads.save({ filename: 'saisen-omikuji.png', data: blob });
+  } catch { /* 保存しなかった */ }
+});
 $('copyBtn').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(cardText + '\n' + urlForShare()); $('copyBtn').textContent = 'コピーしました'; }
   catch { $('copyBtn').textContent = 'コピーできませんでした'; }
