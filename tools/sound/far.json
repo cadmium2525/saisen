@@ -1,0 +1,6 @@
+{
+ "preset": "whoosh",
+ "length": 0.8,
+ "space": 0.2,
+ "seed": 11
+}

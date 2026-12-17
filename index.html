@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>賽銭遠投</title>
+<meta name="claude:search" content="元日の神社の大混雑の中、最後尾から人の頭を越えてお賽銭を賽銭箱へ投げ入れる3Dブラウザゲーム。1円から500円まで6枚の硬貨を、風と人混みの揺れを読みながら8mから75mまで遠くなる位置から投げ、最後に結果がおみくじになる。夜の境内、提灯、雪、鈴と注連縄のある拝殿。初詣ゲーム、投てきゲーム、おみくじ。">
+<meta name="description" content="元日の大混雑。最後尾から、人の頭を越えてお賽銭を投げ入れろ。結果はおみくじに。スマホでそのまま遊べる無料ゲーム。">
+<meta name="theme-color" content="#0b1030">
+<meta property="og:title" content="賽銭遠投 — 最後尾から、ご縁を投げ入れろ。">
+<meta property="og:description" content="元日の大混雑。人の頭を越えてお賽銭を投げ入れて、おみくじを引こう。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://cadmium2525.github.io/saisen/og.jpg">
+<meta property="og:url" content="https://cadmium2525.github.io/saisen/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="神社の境内"></canvas>
+
+<div id="loading" class="screen center">
+  <p class="loading-mark">⛩</p>
+  <p id="loadingText">境内を準備しています…</p>
+</div>
+
+<!-- タイトル -->
+<section id="title" class="screen" hidden>
+  <div class="title-top">
+    <button id="howtoBtn" class="chip" type="button">遊び方</button>
+    <button class="chip soundBtn" type="button" aria-label="音">音 ON</button>
+  </div>
+  <div class="title-body">
+    <h1 class="logo" aria-label="賽銭遠投"><span>賽</span><span>銭</span><span>遠</span><span>投</span></h1>
+    <p class="tagline">最後尾から、<br>ご縁を投げ入れろ。</p>
+  </div>
+  <div class="title-actions">
+    <button id="dailyBtn" class="btn primary" type="button">
+      <span class="btn-main">今日の初詣</span>
+      <span class="btn-sub" id="dailySub">今日はみんな同じ風</span>
+    </button>
+    <button id="freeBtn" class="btn" type="button"><span class="btn-main">自由に参拝</span><span class="btn-sub">毎回ちがう風</span></button>
+    <p class="records" id="records"></p>
+    <p class="note">※ 現実の初詣では、お賽銭は投げずに前まで進んでそっと入れましょう。</p>
+  </div>
+</section>
+
+<!-- 遊び方 -->
+<section id="howto" class="sheet" hidden>
+  <div class="sheet-card">
+    <h2>遊び方</h2>
+    <ol class="steps">
+      <li><b>硬貨を選ぶ</b>財布には1円・5円・10円・50円・100円・500円が1枚ずつ。軽い硬貨ほど風に流され、遠くへ飛びません。</li>
+      <li><b>狙いを動かす</b>画面をドラッグすると金色の輪が動きます。輪は「風がなければ落ちる場所」です。</li>
+      <li><b>揺れを見て投げる</b>人混みに押されて輪が揺れます。いい所に来た瞬間に「投げる」。</li>
+      <li><b>風を読む</b>右上の矢印・雪・のぼりが風の向き。1枚ごとに変わります。</li>
+      <li><b>押し戻される</b>1枚投げるたびに後ろへ。8m → 15m → 24m → 36m → 52m → 75m（最後尾）。</li>
+    </ol>
+    <h3>得点</h3>
+    <p class="small">入った距離×10点。5円は2倍、50円は1.5倍（ご縁）。どこにも当たらず入れば「スパッ」で1.5倍。鈴を鳴らして入れば+300、人の頭で跳ねて入れば+150、拝殿や鈴緒で跳ね返って入れば+100。</p>
+    <p class="small">最後に二拍手すると、遊んだ内容がおみくじになります。</p>
+    <p class="small">PC：ドラッグ／矢印キーで狙い、スペースで投げる、1〜6キーで硬貨。</p>
+    <button class="btn primary close" type="button">わかった</button>
+  </div>
+</section>
+
+<!-- 遊んでいる間の表示 -->
+<div id="hud" hidden>
+  <div class="hud-row">
+    <div class="hud-box">
+      <div class="hud-round"><span id="roundNo">1</span><small>投目 / 6</small></div>
+      <div class="hud-dist">賽銭箱まで <b id="distNo">8</b>m</div>
+    </div>
+    <div class="hud-score">
+      <div>奉納 <b id="yenNo">0</b>円</div>
+      <div><b id="scoreNo">0</b>点</div>
+    </div>
+    <div class="hud-wind" aria-label="風">
+      <div class="wind-dial"><div class="wind-arrow" id="windArrow"></div></div>
+      <div class="wind-num"><b id="windNo">0.0</b>m/s</div>
+    </div>
+  </div>
+  <div class="dots" id="dots"></div>
+</div>
+
+<div id="bubbles" aria-hidden="true"></div>
+<div id="banner" aria-live="polite"></div>
+<div id="hint"></div>
+
+<!-- 硬貨と投げるボタン -->
+<div id="controls" hidden>
+  <div class="coin-info" id="coinInfo"></div>
+  <div class="control-row">
+    <div class="wallet" id="wallet"></div>
+    <button id="throwBtn" class="throw" type="button" disabled>投げる</button>
+  </div>
+</div>
+
+<!-- 二拍手 -->
+<section id="ritual" class="screen center" hidden>
+  <p class="ritual-step" id="ritualStep">二拍手</p>
+  <p class="ritual-hint" id="ritualHint">画面を2回たたいて、柏手を打とう</p>
+  <div class="claps"><span id="clap1">●</span><span id="clap2">●</span></div>
+</section>
+
+<!-- おみくじ -->
+<section id="result" class="screen" hidden>
+  <div class="kuji-box" id="kujiBox"><div class="kuji-stick" id="kujiStick"></div><span>御神籤</span></div>
+  <div class="card-wrap" id="cardWrap" hidden>
+    <img id="cardImg" alt="おみくじ">
+    <p class="card-tip">画像を長押しで保存できます</p>
+    <div class="result-actions">
+      <button id="shareBtn" class="btn primary" type="button"><span class="btn-main">おみくじをシェア</span></button>
+      <div class="share-more" id="shareMore" hidden>
+        <a id="xLink" class="btn" target="_blank" rel="noopener">Xに投稿</a>
+        <a id="lineLink" class="btn" target="_blank" rel="noopener">LINEで送る</a>
+        <a id="saveLink" class="btn" download="omikuji.png">画像を保存</a>
+        <button id="copyBtn" class="btn" type="button">投稿文をコピー</button>
+      </div>
+      <div class="row2">
+        <button id="againBtn" class="btn" type="button"><span class="btn-main">もう一度</span></button>
+        <button id="homeBtn" class="btn" type="button"><span class="btn-main">タイトルへ</span></button>
+      </div>
+      <p class="records" id="resultRecord"></p>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

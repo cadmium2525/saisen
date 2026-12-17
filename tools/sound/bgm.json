@@ -1,0 +1,410 @@
+{
+ "name": "賽銭遠投 BGM",
+ "bpm": 76,
+ "sig": [
+  4,
+  4
+ ],
+ "bars": 24,
+ "key": "D yo",
+ "style": "wafu",
+ "seed": 5,
+ "loop": true,
+ "tail": 0,
+ "chords": [
+  [
+   0,
+   "Dsus2"
+  ],
+  [
+   4,
+   "Asus4"
+  ],
+  [
+   8,
+   "Em7"
+  ],
+  [
+   12,
+   "G"
+  ],
+  [
+   16,
+   "Dsus2"
+  ],
+  [
+   20,
+   "Asus4"
+  ],
+  [
+   24,
+   "Em7"
+  ],
+  [
+   28,
+   "G"
+  ],
+  [
+   36,
+   "Dsus2"
+  ],
+  [
+   40,
+   "Em7"
+  ],
+  [
+   44,
+   "Asus4"
+  ],
+  [
+   48,
+   "G"
+  ],
+  [
+   52,
+   "Dsus2"
+  ],
+  [
+   56,
+   "Em7"
+  ],
+  [
+   60,
+   "Asus4"
+  ],
+  [
+   64,
+   "Em7"
+  ],
+  [
+   72,
+   "Asus4"
+  ],
+  [
+   80,
+   "G"
+  ],
+  [
+   84,
+   "Dsus2"
+  ],
+  [
+   88,
+   "Em7"
+  ],
+  [
+   92,
+   "Asus4"
+  ]
+ ],
+ "sections": [
+  {
+   "at": 0,
+   "len": 32,
+   "name": "A",
+   "label": "A"
+  },
+  {
+   "at": 32,
+   "len": 32,
+   "name": "B",
+   "label": "サビ"
+  },
+  {
+   "at": 64,
+   "len": 16,
+   "name": "bridge",
+   "label": "ブリッジ"
+  },
+  {
+   "at": 80,
+   "len": 16,
+   "name": "B",
+   "label": "サビ"
+  }
+ ],
+ "sends": {
+  "reverb": {
+   "size": 1.4,
+   "decay": 2.6,
+   "damp": 7000
+  }
+ },
+ "master": {
+  "loudness": -21
+ },
+ "tracks": [
+  {
+   "id": "koto",
+   "name": "琴",
+   "inst": "koto",
+   "volume": 0.5,
+   "sends": {
+    "reverb": 0.25
+   },
+   "humanize": {
+    "time": 0.008,
+    "vel": 0.06
+   },
+   "clips": [
+    {
+     "at": 0,
+     "len": 32,
+     "gen": {
+      "type": "chords",
+      "style": "ballad",
+      "register": 62,
+      "vel": 0.62,
+      "seed": 5001
+     }
+    },
+    {
+     "at": 32,
+     "len": 32,
+     "gen": {
+      "type": "chords",
+      "style": "arp-comp",
+      "register": 62,
+      "vel": 0.62,
+      "seed": 5002
+     }
+    },
+    {
+     "at": 64,
+     "len": 16,
+     "gen": {
+      "type": "chords",
+      "style": "ballad",
+      "register": 62,
+      "vel": 0.62,
+      "seed": 5003
+     }
+    },
+    {
+     "at": 80,
+     "len": 16,
+     "gen": {
+      "type": "chords",
+      "style": "arp-comp",
+      "register": 62,
+      "vel": 0.62,
+      "seed": 5002
+     }
+    }
+   ]
+  },
+  {
+   "id": "pad",
+   "name": "パッド",
+   "inst": "airpad",
+   "volume": -6.5,
+   "sends": {
+    "reverb": 0.3
+   },
+   "clips": [
+    {
+     "at": 32,
+     "len": 32,
+     "gen": {
+      "type": "chords",
+      "style": "pad",
+      "register": 64,
+      "maxNotes": 3,
+      "vel": 0.5,
+      "seed": 5012
+     }
+    },
+    {
+     "at": 64,
+     "len": 16,
+     "gen": {
+      "type": "chords",
+      "style": "pad",
+      "register": 64,
+      "maxNotes": 3,
+      "vel": 0.5,
+      "seed": 5013
+     }
+    },
+    {
+     "at": 80,
+     "len": 16,
+     "gen": {
+      "type": "chords",
+      "style": "pad",
+      "register": 64,
+      "maxNotes": 3,
+      "vel": 0.5,
+      "seed": 5012
+     }
+    }
+   ]
+  },
+  {
+   "id": "mel",
+   "name": "笛",
+   "inst": {
+    "preset": "flute",
+    "vibrato": {
+     "rate": 5.5,
+     "depth": 0.2,
+     "delay": 0.25
+    }
+   },
+   "volume": 0.5,
+   "sends": {
+    "reverb": 0.35,
+    "delay": 0.1
+   },
+   "clips": [
+    {
+     "at": 0,
+     "len": 32,
+     "gen": {
+      "type": "melody",
+      "density": 0.31,
+      "lo": 69,
+      "hi": 88,
+      "pickup": 0.4,
+      "seed": 6279
+     }
+    },
+    {
+     "at": 32,
+     "len": 32,
+     "gen": {
+      "type": "melody",
+      "density": 0.41,
+      "lo": 69,
+      "hi": 88,
+      "pickup": 0.4,
+      "seed": 2740
+     }
+    },
+    {
+     "at": 80,
+     "len": 16,
+     "gen": {
+      "type": "melody",
+      "density": 0.41,
+      "lo": 69,
+      "hi": 88,
+      "pickup": 0.4,
+      "seed": 2740
+     }
+    }
+   ]
+  },
+  {
+   "id": "bass",
+   "name": "低音",
+   "inst": "subbass",
+   "volume": -1,
+   "clips": [
+    {
+     "at": 0,
+     "len": 32,
+     "gen": {
+      "type": "bass",
+      "style": "root",
+      "lo": 33,
+      "hi": 48,
+      "approach": 0,
+      "seed": 5031
+     }
+    },
+    {
+     "at": 32,
+     "len": 32,
+     "gen": {
+      "type": "bass",
+      "style": "root",
+      "lo": 33,
+      "hi": 48,
+      "approach": 0,
+      "seed": 5032
+     }
+    },
+    {
+     "at": 64,
+     "len": 16,
+     "gen": {
+      "type": "bass",
+      "style": "root",
+      "lo": 33,
+      "hi": 48,
+      "approach": 0,
+      "seed": 5033
+     }
+    },
+    {
+     "at": 80,
+     "len": 16,
+     "gen": {
+      "type": "bass",
+      "style": "root",
+      "lo": 33,
+      "hi": 48,
+      "approach": 0,
+      "seed": 5032
+     }
+    }
+   ]
+  },
+  {
+   "id": "drums",
+   "name": "太鼓",
+   "type": "drums",
+   "kit": "cinematic",
+   "volume": 0.5,
+   "sends": {
+    "reverb": 0.15
+   },
+   "clips": [
+    {
+     "at": 32,
+     "len": 32,
+     "gen": {
+      "type": "drums",
+      "fill": 4,
+      "style": "taiko",
+      "seed": 5042,
+      "intensity": 0.76,
+      "crash": true
+     }
+    },
+    {
+     "at": 64,
+     "len": 16,
+     "gen": {
+      "type": "drums",
+      "fill": 4,
+      "style": "taiko",
+      "intensity": 0.25,
+      "seed": 5043
+     }
+    },
+    {
+     "at": 80,
+     "len": 16,
+     "gen": {
+      "type": "drums",
+      "fill": 4,
+      "style": "taiko",
+      "seed": 5042,
+      "intensity": 0.86,
+      "crash": true
+     }
+    }
+   ]
+  }
+ ],
+ "compose": {
+  "style": "wafu",
+  "seed": 5,
+  "key": "D yo",
+  "energy": 0.45,
+  "bpm": 76,
+  "loop": true
+ }
+}
