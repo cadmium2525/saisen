@@ -305,7 +305,8 @@ function doThrow() {
     if (Math.abs(f[1]) < 3.4 && f[3] < 2.8 && f[3] > -1.5 && f[2] < 3.6 && f[0] > 0.3) { slowFrom = Math.max(0, f[0] - 0.04); break; }
   }
   const inEv = res.events.find((e) => e.type === 'in');
-  const slowTo = slowFrom < Infinity ? (inEv ? inEv.t + 0.3 : res.duration + 0.2) : -1;
+  // スローは長くても 3 秒ぶん（実時間で約 10 秒）まで。硬貨が転がり続けても画面が止まって見えないように
+  const slowTo = slowFrom < Infinity ? Math.min(inEv ? inEv.t + 0.3 : res.duration + 0.2, slowFrom + 3) : -1;
   // 風のずれ（狙いの高さを通ったところ）
   let cross = null;
   for (let i = 1; i < res.frames.length; i++) {
@@ -344,7 +345,7 @@ function updateFlight(dt) {
   const P = S.play;
   const res = P.res;
   const slow = P.t >= P.slowFrom && P.t <= P.slowTo;
-  const scale = slow ? 0.3 : 1;
+  const scale = P.fast ? 3 : slow ? 0.3 : 1;
   P.t += dt * scale;
   // 腕
   const armU = clamp((P.t + 0.28) / 0.34, 0, 1);
@@ -446,6 +447,9 @@ function describeMiss(res, P) {
   const o = res.outcome;
   const f = res.flags;
   if (o === 'roof') return '屋根に乗った…';
+  // 見出しは 1 行に収まるよう 8 文字まで（幅 320px の画面で 1 行）
+  if (o === 'rim') return res.perch === 'slat' ? '桟に引っかかった' : '箱の縁に乗った…';
+  if (o === 'perch') return { bell: '鈴の上に乗った', head: '人の頭に乗った', body: '人の肩に乗った', torii: '鳥居の上に乗った' }[res.perch] || '引っかかった…';
   if (o === 'behind') return '賽銭箱の裏に落ちた';
   if (f.torii) return '鳥居に当たった';
   if (o === 'crowd') {
@@ -501,8 +505,9 @@ function skipAhead() {
   const P = S.play;
   if (!P) return;
   if (S.phase === 'flight') {
-    // 飛んでいる間のタップは早送り
-    if (P.t < P.slowFrom - 0.3) P.t = Math.max(P.t, P.slowFrom - 0.3);
+    // 飛んでいる間のタップは早送り。まず箱の手前まで飛ばし、スロー中にもう一度タップすると 3 倍速
+    if (P.t < P.slowFrom - 0.3) P.t = P.slowFrom - 0.3;
+    else P.fast = true;
     return;
   }
   if (S.phase === 'done') {

@@ -14,6 +14,8 @@
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+/* iPhone の横向きなどで文字だけ勝手に大きくしない（ボタンからはみ出すため） */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; height: 100%; background: var(--night); color: var(--ink); font: 16px/1.5 var(--sans); overflow: hidden; overscroll-behavior: none; }
 body { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -113,7 +115,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .coin.sel { transform: translateY(-6px) scale(1.08); box-shadow: 0 0 0 3px var(--gold), 0 6px 14px rgba(255, 190, 80, 0.5); }
 .coin.used { opacity: 0.18; filter: grayscale(1); }
 .coin:disabled { cursor: default; }
-.throw { width: 88px; height: 88px; flex: none; border-radius: 50%; border: 3px solid #ffd7a8; background: radial-gradient(circle at 50% 35%, #ef5a44, #a51f1a 70%); color: #fff; font-family: var(--serif); font-weight: 900; font-size: 22px; box-shadow: 0 6px 18px rgba(200, 54, 42, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.35); }
+/* 余白はブラウザ任せにしない（iPhone の標準の余白だと「投げる」が折り返してはみ出す） */
+.throw { width: 88px; height: 88px; flex: none; display: grid; place-items: center; padding: 0; line-height: 1; white-space: nowrap; letter-spacing: 0; border-radius: 50%; border: 3px solid #ffd7a8; background: radial-gradient(circle at 50% 35%, #ef5a44, #a51f1a 70%); color: #fff; font-family: var(--serif); font-weight: 900; font-size: 22px; box-shadow: 0 6px 18px rgba(200, 54, 42, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.35); }
 .throw:disabled { filter: grayscale(0.8) brightness(0.6); }
 .throw:not(:disabled):active { transform: scale(0.94); }
 

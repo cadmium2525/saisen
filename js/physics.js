@@ -20,6 +20,8 @@ const MAT = {
   torii: { e: 0.35, f: 0.25 },
   boxface: { e: 0.35, f: 0.25 },
 };
+// 桟や縁の角に乗って止まったとき用（摩擦なし）。当たり判定は球だが、本物の硬貨は円板なので角の上では止まれない
+const SLIP = { slat: { ...MAT.slat, f: 0 }, rim: { ...MAT.rim, f: 0 }, boxface: { ...MAT.boxface, f: 0 } };
 
 export function windAt(wind, y) {
   // 人混みの中は風が弱い
@@ -225,6 +227,10 @@ export function simulateThrow(world, coin, table, fromZ, aim, wind) {
   const lastHit = new Map();
   let outcome = null, endAt = Infinity;
   let restT = 0;
+  let perchT = 0; // 地面より上で止まっている時間
+  let slip = false;
+  let lastTouch = null; // 最後に触れた物（止まった場所の説明に使う）
+  let perch = null;
   let t = 0, nextRec = 0;
   let roofContact = 0;
   const maxH = { y: p[1] };
@@ -233,6 +239,7 @@ export function simulateThrow(world, coin, table, fromZ, aim, wind) {
     const key = type + (extra.idx ?? '');
     const prev = lastHit.get(key);
     lastHit.set(key, t);
+    lastTouch = type;
     if (speed < 0.25) return;
     if (prev !== undefined && t - prev < 0.06) return;
     touched.add(type);
@@ -256,11 +263,12 @@ export function simulateThrow(world, coin, table, fromZ, aim, wind) {
       // 賽銭箱
       if (Math.abs(p[0]) < BOX.w / 2 + 0.1 && Math.abs(p[2]) < BOX.d / 2 + 0.1 && p[1] < BOX.h + 0.2) {
         for (const b of BOX.bars) {
-          const sp = plateXHit(p, v, b.a, b.b, BOX.barR, -BOX_INNER.hx, BOX_INNER.hx, rc, MAT.slat);
+          const sp = plateXHit(p, v, b.a, b.b, BOX.barR, -BOX_INNER.hx, BOX_INNER.hx, rc, slip ? SLIP.slat : MAT.slat);
           if (sp >= 0) hitEvent('slat', sp, { idx: BOX.bars.indexOf(b) });
         }
         for (const sl of world.boxSlabs) {
-          const sp = aabbHit(p, v, sl.min, sl.max, rc, p[1] > BOX.h - 0.02 ? MAT.rim : MAT.boxface);
+          const m = slip ? SLIP : MAT;
+          const sp = aabbHit(p, v, sl.min, sl.max, rc, p[1] > BOX.h - 0.02 ? m.rim : m.boxface);
           if (sp >= 0) hitEvent(p[1] > BOX.h - 0.03 ? 'rim' : 'boxface', sp, { idx: sl.side });
         }
         if (isInsideBox(p, rc)) {
@@ -348,6 +356,24 @@ export function simulateThrow(world, coin, table, fromZ, aim, wind) {
         outcome = p[2] < -BOX.d / 2 && p[2] > WALL.z - 0.1 && Math.abs(p[0]) < BOX.w / 2 + 0.5 ? 'behind' : 'ground';
         endAt = t;
       }
+      // 地面より上で止まった（賽銭箱の縁・桟の角、鈴の上、人の肩の上など）。
+      // ここで終わらせないと、10 秒の上限まで硬貨が止まったまま計算が続く
+      if (!outcome && p[1] >= rc + 0.02 && speed < 0.15) perchT += DT; else perchT = 0;
+      if (!outcome && perchT > 0.25) {
+        perchT = 0;
+        const onBox = Math.abs(p[0]) < BOX.w / 2 + rc && Math.abs(p[2]) < BOX.d / 2 + rc && p[1] > BOX.h - 0.3 && p[1] < BOX.h + 0.1;
+        const overSlats = Math.abs(p[0]) < BOX_INNER.hx && Math.abs(p[2]) < BOX_INNER.hz;
+        if (onBox && !slip) {
+          // 一度だけ滑らせる。角の上なら落ちる側へ落ち、縁の平らな所ならそのまま。
+          // 桟の上なら、板の傾き（奥へ下がる）に沿って押し出す
+          slip = true;
+          if (overSlats) v[2] -= 0.3;
+        } else {
+          outcome = onBox ? 'rim' : 'perch';
+          perch = onBox ? (overSlats ? 'slat' : 'rim') : lastTouch;
+          endAt = t;
+        }
+      }
     } else {
       // 箱の中：底の硬貨の山に落ちる
       const floor = 0.42;
@@ -375,6 +401,7 @@ export function simulateThrow(world, coin, table, fromZ, aim, wind) {
   const has = (ty) => before.some((e) => e.type === ty);
   const result = {
     outcome,
+    perch, // outcome が 'rim' か 'perch' のとき、何の上で止まったか
     frames,
     events,
     duration: t,
